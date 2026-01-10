@@ -28,11 +28,11 @@ public class Configuration {
     @Column(name = "config_key", nullable = false)
     private String key;
 
-    @Column(nullable = false)
+    @Column(name = "config_value", nullable = false)
     private String value;
 
     @Column(nullable = false)
-    private Boolean isActive = true;
+    private Boolean active = true;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
