@@ -2,12 +2,16 @@ package com.playtech.configservice.service;
 
 import com.playtech.configservice.model.Configuration;
 import com.playtech.configservice.repository.ConfigurationRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional(readOnly = true)
 public class ConfigurationService {
 
     private final ConfigurationRepository configRepo;
@@ -16,26 +20,28 @@ public class ConfigurationService {
         this.configRepo = configRepo;
     }
 
-    public List<Configuration> getAllConfigs() {
-        return configRepo.findAll();
+    public Page<Configuration> getAllConfigs(Pageable pageable) {
+        return configRepo.findAll(pageable);
     }
 
     public Optional<Configuration> getConfigById(Long id) {
         return configRepo.findById(id);
     }
 
-    public List<Configuration> getConfigsByService(String serviceName) {
-        return configRepo.findByServiceName(serviceName);
+    public Page<Configuration> getConfigsByService(List<String> serviceNames, Pageable pageable) {
+        return configRepo.findByServiceNameIn(serviceNames, pageable);
     }
 
     public Optional<Configuration> getConfig(String serviceName, String key) {
         return configRepo.findByServiceNameAndKey(serviceName, key);
     }
 
+    @Transactional
     public Configuration saveConfig(Configuration config) {
         return configRepo.save(config);
     }
 
+    @Transactional
     public Optional<Configuration> updateConfig(Long id, Configuration newConfig) {
 
         Optional<Configuration> existingBox = configRepo.findById(id);
@@ -51,6 +57,7 @@ public class ConfigurationService {
         return Optional.empty();
     }
 
+    @Transactional
     public void deleteConfig(Long id) {
         configRepo.deleteById(id);
     }
