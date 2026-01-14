@@ -71,7 +71,7 @@ public class ConfigurationController {
         return ResponseEntity.ok(configService.saveConfig(config));
     }
 
-    @Operation(summary = "Update configuration", description = "Updates only the value and active status of a Configuration. Variables 'serviceName' and 'key' will be ignored are required but will be ignored during the update.")
+    @Operation(summary = "Update configuration", description = "Updates only the value and active status of a Configuration. Variables 'serviceName' and 'key' will be ignored but are required for the update.")
     @PutMapping("/{id}")
     public ResponseEntity<Configuration> updateConfig(
             @PathVariable Long id,
