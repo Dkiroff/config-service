@@ -4,6 +4,7 @@ import com.playtech.configservice.model.Configuration;
 import com.playtech.configservice.repository.ConfigurationRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,9 +18,11 @@ import java.util.Optional;
 public class ConfigurationService {
 
     private final ConfigurationRepository configRepo;
+    private final KafkaProducerService kafkaProducer;
 
-    public ConfigurationService(ConfigurationRepository configRepo) {
+    public ConfigurationService(ConfigurationRepository configRepo, KafkaProducerService kafkaProducer) {
         this.configRepo = configRepo;
+        this.kafkaProducer = kafkaProducer;
     }
 
     public Page<Configuration> getAllConfigs(Pageable pageable) {
@@ -42,7 +45,11 @@ public class ConfigurationService {
     @Transactional
     @CacheEvict(value = "configs", allEntries = true)
     public Configuration saveConfig(Configuration config) {
-        return configRepo.save(config);
+        Configuration savedConfig = configRepo.save(config);
+
+        kafkaProducer.publishUpdate(savedConfig.getServiceName(), savedConfig.getKey(), savedConfig.getValue());
+
+        return savedConfig;
     }
 
     @Transactional
@@ -57,7 +64,11 @@ public class ConfigurationService {
             existingConfig.setValue(newConfig.getValue());
             existingConfig.setActive(newConfig.getActive());
 
-            return Optional.of(configRepo.save(existingConfig));
+            Configuration savedConfig = configRepo.save(existingConfig);
+
+            kafkaProducer.publishUpdate(savedConfig.getServiceName(), savedConfig.getKey(), savedConfig.getValue());
+
+            return Optional.of(savedConfig);
         }
         return Optional.empty();
     }
