@@ -19,4 +19,12 @@ public class KafkaProducerService {
 
         System.out.println("Kafka message - " + message);
     }
+
+    public void publishDelete(String serviceName, String key) {
+        String message = String.format("DELETE_EVENT: Service=%s, Key=%s", serviceName, key);
+
+        kafkaTemplate.send("config-updates", message);
+
+        System.out.println("Kafka message - " + message);
+    }
 }

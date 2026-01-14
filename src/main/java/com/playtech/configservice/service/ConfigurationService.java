@@ -76,7 +76,11 @@ public class ConfigurationService {
     @Transactional
     @CacheEvict(value = "configs", allEntries = true)
     public void deleteConfig(Long id) {
-        configRepo.deleteById(id);
+        Configuration config = configRepo.findById(id).orElseThrow();
+
+        configRepo.delete(config);
+
+        kafkaProducer.publishDelete(config.getServiceName(), config.getKey());
     }
 
     public boolean exists(Long id) {
